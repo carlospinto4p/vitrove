@@ -1,6 +1,21 @@
 ## Changelog - vitrove
 
 
+### v0.2.1 - 15th December 2026
+
+- **Fixed: the popup was blank.** Under XWayland with an NVIDIA card
+  WebKit's DMA-BUF renderer could not make its buffers ("Failed to create
+  GBM buffer"). `src-tauri/src/main.rs` now sets
+  `WEBKIT_DISABLE_DMABUF_RENDERER=1` along with the switch to XWayland.
+- **Fixed: the popup opened in random places.** It was placed at the
+  cursor whatever opened it, and the window manager then placed it again
+  as it appeared. Now only a click on the tray icon or its menu uses the
+  cursor, and that place is kept; any other start opens where the tray
+  was last clicked, or else in the main screen's bottom-right corner. The
+  popup is put in place again after it appears, and goes straight back if
+  it is moved, such as with Alt+drag (`src-tauri/src/window.rs`).
+
+
 ### v0.2.0 - 15th December 2026
 
 - **The window is now a popup beside the tray icon**, with no frame and no

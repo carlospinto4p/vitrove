@@ -86,7 +86,7 @@ impl ksni::Tray for Tray {
         vec![
             StandardItem {
                 label: "Show Vitrove".into(),
-                activate: Box::new(|t: &mut Self| window::show(&t.app)),
+                activate: Box::new(|t: &mut Self| window::show_from_tray(&t.app)),
                 ..Default::default()
             }
             .into(),

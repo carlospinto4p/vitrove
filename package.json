@@ -1,6 +1,6 @@
 {
   "name": "vitrove",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Tray app that shows this machine's CPU, memory, disk and GPU use, and which programs use them.",
   "license": "MIT",
   "type": "module",

@@ -54,10 +54,29 @@ pub struct Popup(Mutex<State>);
 
 #[derive(Default)]
 struct State {
-    /// Where it was last opened from, in physical pixels.
+    /// Where it opens from, in physical pixels: where the tray icon was last
+    /// clicked, or the screen's bottom-right corner before any click.
     at: Option<(i32, i32)>,
+    /// Where its top-left corner was last put, in physical pixels.
+    placed: Option<(i32, i32)>,
+    /// How often it was moved back since it opened (`MOVE_BACKS`).
+    moved_back: u32,
     /// When it last hid on losing the focus.
     focus_hid: Option<Instant>,
+}
+
+/// How many times the popup is moved back to its place each time it opens.
+/// A window manager that keeps shifting it by a few pixels, such as to fit
+/// a frame of its own, would otherwise be fought without end.
+const MOVE_BACKS: u32 = 20;
+
+/// Whether a popup put at `placed` and now at `now` goes back to its place:
+/// it moved, by more than a pixel of rounding, and has not been moved back
+/// `MOVE_BACKS` times already.
+pub fn moves_back(placed: Option<(i32, i32)>, now: (i32, i32), moved_back: u32) -> bool {
+    placed.is_some_and(|(x, y)| {
+        ((now.0 - x).abs() > 1 || (now.1 - y).abs() > 1) && moved_back < MOVE_BACKS
+    })
 }
 
 fn state(app: &AppHandle) -> std::sync::MutexGuard<'_, State> {
@@ -94,31 +113,95 @@ fn area(w: &WebviewWindow, at: Option<(i32, i32)>) -> Option<Rect> {
     })
 }
 
-/// Move the popup, at `size`, beside the point it was opened from. With no
-/// such point, the window manager's place is kept.
-fn put(w: &WebviewWindow, at: Option<(i32, i32)>, size: PhysicalSize<u32>) {
+/// Move the popup, at `size`, beside the point it was opened from, and
+/// remember the place. With no such point, the window manager's is kept.
+fn put(app: &AppHandle, w: &WebviewWindow, at: Option<(i32, i32)>, size: PhysicalSize<u32>) {
     let (Some(at), Some(area)) = (at, area(w, at)) else {
         return;
     };
     let (x, y) = place(at, size.width, size.height, area);
+    if state(app).placed.replace((x, y)) != Some((x, y)) {
+        log::info(&format!(
+            "popup {}x{} at {x},{y}, opened from {},{} on a work area {}x{} at {},{}",
+            size.width, size.height, at.0, at.1, area.w, area.h, area.x, area.y
+        ));
+    }
     warn("move", w.set_position(PhysicalPosition::new(x, y)));
 }
 
-/// Open the popup beside the cursor and give it the focus.
+/// The bottom-right corner of `area`: where KDE keeps the tray unless its
+/// panel is moved.
+pub fn corner(area: Rect) -> (i32, i32) {
+    (area.x + area.w as i32, area.y + area.h as i32)
+}
+
+/// Open the popup from a click on the tray icon or its menu: the cursor is
+/// on the tray, so the popup opens there, and later opens go there too.
+pub fn show_from_tray(app: &AppHandle) {
+    if let Ok(c) = app.cursor_position() {
+        state(app).at = Some((c.x.round() as i32, c.y.round() as i32));
+    }
+    show(app);
+}
+
+/// Open the popup beside the tray, as far as it is known: where the tray
+/// icon was last clicked, or else the bottom-right corner of the main
+/// screen. Never at the cursor, which can be anywhere when the app is
+/// started from the app menu.
 pub fn show(app: &AppHandle) {
     let Some(w) = main_window(app) else {
         return;
     };
-    let at = app
-        .cursor_position()
-        .ok()
-        .map(|c| (c.x.round() as i32, c.y.round() as i32));
-    state(app).at = at;
-    if let Ok(size) = w.outer_size() {
-        put(&w, at, size);
+    let at = {
+        let mut s = state(app);
+        s.moved_back = 0;
+        if s.at.is_none() {
+            s.at = app.primary_monitor().ok().flatten().map(|m| {
+                let a = m.work_area();
+                corner(Rect {
+                    x: a.position.x,
+                    y: a.position.y,
+                    w: a.size.width,
+                    h: a.size.height,
+                })
+            });
+        }
+        s.at
+    };
+    let size = w.outer_size().ok();
+    if let Some(size) = size {
+        put(app, &w, at, size);
     }
     warn("show", w.show());
+    // The window manager places a window as it appears, over the place set
+    // while it was hidden: put it back beside the tray icon. `keep_place`
+    // moves it back again if the window manager moves it later.
+    if let Some(size) = size {
+        put(app, &w, at, size);
+    }
     warn("focus", w.set_focus());
+}
+
+/// The popup moved to `now`, by the window manager or by a drag: put it
+/// back where it belongs, beside the tray icon.
+pub fn keep_place(app: &AppHandle, now: PhysicalPosition<i32>) {
+    let Some(w) = main_window(app) else {
+        return;
+    };
+    if !w.is_visible().unwrap_or(false) {
+        return;
+    }
+    let placed = {
+        let mut s = state(app);
+        if !moves_back(s.placed, (now.x, now.y), s.moved_back) {
+            return;
+        }
+        s.moved_back += 1;
+        s.placed
+    };
+    if let Some((x, y)) = placed {
+        warn("move", w.set_position(PhysicalPosition::new(x, y)));
+    }
 }
 
 /// Hide the popup.
@@ -148,7 +231,7 @@ pub fn toggle(app: &AppHandle) {
     if w.is_visible().unwrap_or(false) {
         hide(app);
     } else if opens(state(app).focus_hid.map(|t| t.elapsed())) {
-        show(app);
+        show_from_tray(app);
     }
 }
 
@@ -172,7 +255,7 @@ pub fn fit(app: &AppHandle, height: f64) {
     }
     let size = PhysicalSize::new(now.width, h);
     warn("resize", w.set_size(size));
-    put(&w, at, size);
+    put(app, &w, at, size);
 }
 
 #[cfg(test)]
@@ -210,6 +293,31 @@ mod tests {
     fn keeps_to_a_second_screen() {
         let right = Rect { x: 1920, ..AREA };
         assert_eq!(place((3830, 1060), 460, 300, right), (3380, 736));
+    }
+
+    #[test]
+    fn with_no_tray_click_yet_it_opens_in_the_bottom_right_corner() {
+        assert_eq!(corner(AREA), (1920, 1036));
+        assert_eq!(place(corner(AREA), 460, 300, AREA), (1460, 736));
+    }
+
+    #[test]
+    fn a_moved_popup_goes_back_to_its_place() {
+        assert!(moves_back(Some((100, 200)), (640, 380), 0));
+        assert!(moves_back(Some((100, 200)), (100, 203), 0));
+    }
+
+    #[test]
+    fn a_popup_in_its_place_or_never_placed_stays() {
+        // A pixel of rounding is not a move.
+        assert!(!moves_back(Some((100, 200)), (101, 199), 0));
+        assert!(!moves_back(None, (640, 380), 0));
+    }
+
+    #[test]
+    fn moving_back_stops_after_its_limit() {
+        assert!(moves_back(Some((100, 200)), (640, 380), MOVE_BACKS - 1));
+        assert!(!moves_back(Some((100, 200)), (640, 380), MOVE_BACKS));
     }
 
     #[test]

@@ -68,13 +68,15 @@ pub fn run() {
             Ok(())
         })
         // Closing the popup (Alt+F4) hides it, as does a click anywhere else;
-        // the app keeps running in the tray.
+        // the app keeps running in the tray. Moved anywhere, it goes back
+        // beside the tray icon.
         .on_window_event(|w, event| match event {
             WindowEvent::CloseRequested { api, .. } => {
                 window::hide(w.app_handle());
                 api.prevent_close();
             }
             WindowEvent::Focused(false) => window::hide_on_focus_loss(w.app_handle()),
+            WindowEvent::Moved(p) => window::keep_place(w.app_handle(), *p),
             _ => {}
         })
         .run(tauri::generate_context!())
