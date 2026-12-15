@@ -13,7 +13,9 @@
   screenshots have no tray and no X11. The owner saw the popup draw and
   open just above the tray icon on 2026-12-16 (v0.2.2); still to check: it
   does not cover the panel; started from the app menu it opens in the
-  bottom-right corner; a drag (Alt+drag) puts it straight back.
+  bottom-right corner; a drag (Alt+drag) puts it straight back; moving
+  the mouse off it hides it after a second, and back on in time keeps it
+  (v0.2.3).
 - [ ] Improve the icon. The owner kept the first draft (a chip with a
   green heartbeat line, `src-tauri/icons/app-icon.svg`) on 2026-12-15 and
   asked for a better one later. The tray PNGs and the app-menu sizes are

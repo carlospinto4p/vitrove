@@ -1,6 +1,13 @@
 ## Changelog - vitrove
 
 
+### v0.2.3 - 16th December 2026
+
+- **The popup hides once the mouse has left it for a second**, unless the
+  mouse comes back first (`src/lib/leave.ts`). A click on the KDE panel
+  moves no focus, so it left the popup open; this closes it there too.
+
+
 ### v0.2.2 - 16th December 2026
 
 - **Fixed: a tray click opened the popup on the wrong screen.** Under
