@@ -153,7 +153,7 @@ impl Sampler {
         );
         self.disks.refresh(true);
 
-        let (read, write) = self.disk_rate();
+        let (read, write, disk_busy) = self.disk_rate();
         let gpu = self.gpu.as_mut().and_then(Gpu::read);
         self.history.push(Point {
             t: now_secs(),
@@ -161,6 +161,7 @@ impl Sampler {
             mem: self.sys.used_memory(),
             read,
             write,
+            disk_busy,
             gpu: gpu.as_ref().map(|g| g.busy),
             gpu_mem: gpu.as_ref().map(|g| g.mem_used),
         });
@@ -225,18 +226,23 @@ impl Sampler {
         }
     }
 
-    /// Bytes per second read and written since the last reading.
-    fn disk_rate(&mut self) -> (u64, u64) {
+    /// Bytes per second read and written since the last reading, and the
+    /// busiest disk's share of that time.
+    fn disk_rate(&mut self) -> (u64, u64, f32) {
         let Ok(text) = std::fs::read_to_string("/proc/diskstats") else {
-            return (0, 0);
+            return (0, 0, 0.0);
         };
         let now = (Instant::now(), diskstats::parse(&text, &self.block));
-        let rate = match self.io {
-            Some((at, before)) => diskstats::rate(before, now.1, (now.0 - at).as_secs_f64()),
-            None => (0, 0),
+        let out = match &self.io {
+            Some((at, before)) => {
+                let secs = (now.0 - *at).as_secs_f64();
+                let (r, w) = diskstats::rate(before, &now.1, secs);
+                (r, w, diskstats::busy(before, &now.1, secs))
+            }
+            None => (0, 0, 0.0),
         };
         self.io = Some(now);
-        rate
+        out
     }
 }
 

@@ -1,7 +1,7 @@
 //! The tray icon, drawn with ksni (the freedesktop StatusNotifierItem
 //! protocol KDE's tray speaks). Tauri's own tray sends no clicks on Linux,
 //! so a left click there could only open a menu. Here a left click opens or
-//! hides the window, and a right click opens a menu.
+//! hides the popup, and a right click opens a menu.
 
 use ksni::blocking::{Handle, TrayMethods};
 use ksni::menu::StandardItem;
@@ -103,7 +103,7 @@ impl ksni::Tray for Tray {
 }
 
 /// Put the icon in the tray. `None` when there is no tray to put it in;
-/// the app then opens its window, so it can still be used and quit.
+/// the app then opens its popup, so it can still be used and quit.
 pub fn start(app: &AppHandle) -> Option<Handle<Tray>> {
     let tray = Tray {
         app: app.clone(),
@@ -129,6 +129,7 @@ mod tests {
             mem,
             read: 0,
             write: 0,
+            disk_busy: 0.0,
             gpu,
             gpu_mem: None,
         }

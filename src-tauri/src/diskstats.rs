@@ -1,18 +1,23 @@
-//! How much the machine reads from and writes to its disks, from the
-//! kernel's `/proc/diskstats`.
+//! How much the machine reads from and writes to its disks, and how busy
+//! they are, from the kernel's `/proc/diskstats`.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 
 /// `/proc/diskstats` counts in sectors of 512 bytes, whatever the disk's
 /// own sector size. Written from recall, unchecked against the kernel's
 /// `Documentation/admin-guide/iostats.rst`.
 const SECTOR: u64 = 512;
 
-/// Bytes read and written since boot.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// Bytes read and written since boot, and each disk's busy time.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Totals {
     pub read: u64,
     pub written: u64,
+    /// Milliseconds each disk spent doing I/O since boot: the 13th column.
+    /// Written from recall, unchecked against `iostats.rst`; on 2026-12-15
+    /// a disk's count here rose by 50 in 2 seconds of light use, which fits
+    /// milliseconds.
+    pub busy_ms: BTreeMap<String, u64>,
 }
 
 /// Whether a device in `/sys/block` is a disk of its own. Memory disks
@@ -37,13 +42,34 @@ pub fn parse(text: &str, disks: &HashSet<String>) -> Totals {
         let num = |i: usize| f[i].parse::<u64>().unwrap_or(0);
         t.read += num(5) * SECTOR;
         t.written += num(9) * SECTOR;
+        if f.len() > 12 {
+            t.busy_ms.insert(f[2].to_string(), num(12));
+        }
     }
     t
 }
 
+/// The busiest disk's share of the time between two readings `secs` apart,
+/// 0 to 100. Busy time is counted per disk, so the busiest one is shown:
+/// a sum over the disks could pass 100.
+pub fn busy(before: &Totals, after: &Totals, secs: f64) -> f32 {
+    if secs <= 0.0 {
+        return 0.0;
+    }
+    after
+        .busy_ms
+        .iter()
+        .filter_map(|(disk, ms)| {
+            let was = before.busy_ms.get(disk)?;
+            Some(ms.saturating_sub(*was) as f64 / (secs * 10.0))
+        })
+        .fold(0.0_f64, f64::max)
+        .min(100.0) as f32
+}
+
 /// Bytes per second between two readings `secs` apart. A counter that went
 /// down (a disk was removed) reads as zero.
-pub fn rate(before: Totals, after: Totals, secs: f64) -> (u64, u64) {
+pub fn rate(before: &Totals, after: &Totals, secs: f64) -> (u64, u64) {
     if secs <= 0.0 {
         return (0, 0);
     }
@@ -96,13 +122,14 @@ mod tests {
     fn rate_is_bytes_per_second() {
         let a = Totals {
             read: 1000,
-            written: 0,
+            ..Default::default()
         };
         let b = Totals {
             read: 3000,
             written: 500,
+            ..Default::default()
         };
-        assert_eq!(rate(a, b, 2.0), (1000, 250));
+        assert_eq!(rate(&a, &b, 2.0), (1000, 250));
     }
 
     #[test]
@@ -110,8 +137,42 @@ mod tests {
         let a = Totals {
             read: 3000,
             written: 3000,
+            ..Default::default()
         };
-        assert_eq!(rate(a, Totals::default(), 1.0), (0, 0));
-        assert_eq!(rate(Totals::default(), a, 0.0), (0, 0));
+        assert_eq!(rate(&a, &Totals::default(), 1.0), (0, 0));
+        assert_eq!(rate(&Totals::default(), &a, 0.0), (0, 0));
+    }
+
+    fn busy_ms(pairs: &[(&str, u64)]) -> Totals {
+        Totals {
+            busy_ms: pairs.iter().map(|(d, ms)| (d.to_string(), *ms)).collect(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn reads_each_disks_busy_time() {
+        let t = parse(TEXT, &disks(&["sda", "sdb"]));
+        let want = busy_ms(&[("sda", 300_980), ("sdb", 531_745)]);
+        assert_eq!(t.busy_ms, want.busy_ms);
+    }
+
+    #[test]
+    fn busy_is_the_busiest_disks_share_of_the_time() {
+        let a = busy_ms(&[("sda", 1000), ("sdb", 5000)]);
+        // Over 2 seconds: sda busy 500 ms (25%), sdb 1500 ms (75%).
+        let b = busy_ms(&[("sda", 1500), ("sdb", 6500)]);
+        assert_eq!(busy(&a, &b, 2.0), 75.0);
+    }
+
+    #[test]
+    fn busy_stays_under_100_and_skips_new_or_reset_disks() {
+        let a = busy_ms(&[("sda", 1000), ("sdb", 9000)]);
+        // sda counted more than the time that passed; sdb went down; sdc is new.
+        let b = busy_ms(&[("sda", 3000), ("sdb", 0), ("sdc", 900)]);
+        assert_eq!(busy(&a, &b, 1.0), 100.0);
+        let c = busy_ms(&[("sdb", 0), ("sdc", 900)]);
+        assert_eq!(busy(&a, &c, 1.0), 0.0);
+        assert_eq!(busy(&a, &b, 0.0), 0.0);
     }
 }

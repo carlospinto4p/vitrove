@@ -3,7 +3,7 @@
 
   /** `kind` names the series' colour: a class below, and a variable in
    *  `src/app.css`. A class, since the CSP blocks style attributes. */
-  export type Kind = 'cpu' | 'mem' | 'read' | 'write' | 'gpu' | 'gpu-mem';
+  export type Kind = 'cpu' | 'mem' | 'disk' | 'space' | 'read' | 'write' | 'gpu' | 'gpu-mem';
   export type Series = { label: string; kind: Kind; values: (number | null)[] };
 
   /** The first series is filled; the others are lines over it. */
@@ -49,6 +49,8 @@
   }
   .cpu { --c: var(--cpu); }
   .mem { --c: var(--mem); }
+  .disk { --c: var(--disk); }
+  .space { --c: var(--space); }
   .read { --c: var(--read); }
   .write { --c: var(--write); }
   .gpu { --c: var(--gpu); }

@@ -1,6 +1,24 @@
 ## Changelog - vitrove
 
 
+### v0.2.0 - 15th December 2026
+
+- **The window is now a popup beside the tray icon**, with no frame and no
+  taskbar entry, always on top. A click elsewhere or Escape hides it, and
+  it is as tall as its content. The app runs through XWayland for this
+  (`src-tauri/src/main.rs`): under Wayland it could neither place the
+  popup nor keep it off the taskbar. Placement, hiding and resizing are in
+  `src-tauri/src/window.rs`.
+- **One row per resource, with pie charts, closed until clicked.** CPU in
+  use; memory used; the disk's time busy and the space used on `/`; the
+  GPU's time busy and its memory used. A click on a row opens its chart of
+  the last 5 minutes and its programs (`src/lib/Section.svelte`,
+  `src/lib/Pie.svelte`).
+- The disk's time busy is new: the busiest disk's share of each second,
+  from `/proc/diskstats` (`src-tauri/src/diskstats.rs`), kept in the
+  history as `disk_busy`.
+
+
 ### v0.1.1 - 15th December 2026
 
 - Added `LICENSE`: the MIT licence. `package.json` and

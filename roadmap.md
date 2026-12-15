@@ -10,8 +10,8 @@ rationale lives in the docs or ADRs it cites.
 
 ## Current phase: first version
 
-1. **Check v0.1.0 by hand**: the tray icon, its clicks and tooltip, and the
-   window's four sections (the `[manual]` item in `backlog.md`, 2026.12.15).
+1. **Check v0.2.0 by hand**: the tray icon, its clicks and tooltip, and the
+   popup's four rows (the `[manual]` item in `backlog.md`, 2026.12.15).
 2. **A better icon**: the owner kept the first draft for now and asked for
    it to be improved later (backlog, 2026.12.15).
 
@@ -24,9 +24,19 @@ rationale lives in the docs or ADRs it cites.
 - **A left click on the tray icon opens the window, not a menu.** Asked by
   the owner on 2026-12-15 ("instead of a context menu, it should show a
   little app with plots").
+- **The window is a popup beside the tray icon, with no taskbar entry**, so
+  the app runs through XWayland. Chosen by the owner on 2026-12-15 over a
+  framed window under Wayland itself.
+- **One row per resource, with pie charts, closed until clicked.** Asked by
+  the owner on 2026-12-15. The disk row shows both time busy and space used,
+  chosen by the owner the same day.
 
 ## What NOT to do (recent refuted directions)
 
 - **Tauri's own tray icon.** On Linux it reports no clicks, so a left click
   can only open its menu (Tauri 2 `TrayIconEvent` docs, checked
   2026-12-15). The tray is drawn with `ksni` instead.
+- **Placing the popup, or hiding it from the taskbar, under Wayland
+  itself.** GTK 3 ignores both there (tao's `set_skip_taskbar` calls GTK's
+  skip-taskbar hint, read in tao 0.38.0 on 2026-12-15; that GTK ignores it
+  under Wayland is from recall, unchecked). Hence XWayland.

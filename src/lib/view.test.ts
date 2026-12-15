@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { cpuRows, diskRows, gpuRows, memRows } from './view';
+import { cpuRows, diskRows, gpuRows, mainSpace, memRows, share } from './view';
+
+describe('share', () => {
+  it('is the part over the total, kept within 0 to 1', () => {
+    expect(share(15, 60)).toBe(0.25);
+    expect(share(90, 60)).toBe(1);
+    expect(share(5, 0)).toBe(0);
+  });
+});
+
+describe('mainSpace', () => {
+  const s = (mount: string, total: number) => ({ mount, used: 0, total });
+
+  it('is the root filesystem', () => {
+    expect(mainSpace([s('/boot', 1), s('/', 5), s('/mnt/data', 9)])?.mount).toBe('/');
+  });
+
+  it('is the largest one when nothing is mounted at the root', () => {
+    expect(mainSpace([s('/boot', 1), s('/mnt/data', 9), s('/srv', 4)])?.mount).toBe('/mnt/data');
+    expect(mainSpace([])).toBeUndefined();
+  });
+});
 
 const u = (name: string, value: number, procs = 1) => ({ name, value, procs });
 

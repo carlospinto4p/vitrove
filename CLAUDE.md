@@ -3,17 +3,23 @@
 ## Project Overview
 
 Vitrove is a desktop app that shows how this machine is used: CPU, memory,
-disk and GPU, each with a chart of the last 5 minutes and the programs
-using it most. It lives in the system tray. A left click on the icon opens
-or hides the window, a right click opens a menu with Show and Quit, and the
-icon's tooltip gives the current CPU, memory and GPU use. Closing the
-window hides it to the tray.
+disk and GPU. It lives in the system tray. A left click on the icon opens
+or hides a popup beside it, a right click opens a menu with Show and Quit,
+and the icon's tooltip gives the current CPU, memory and GPU use. The popup
+has one row per resource with pie charts of its current use; a click on a
+row opens it to show a chart of the last 5 minutes and the programs using
+it most. A click elsewhere or Escape hides the popup.
+
+The app runs through XWayland (`src-tauri/src/main.rs`): under Wayland an
+app can neither place its window beside the tray icon nor keep it off the
+taskbar. The popup sizes itself to its content (`window::fit`).
 
 ## Stack
 
 - **Backend**: Rust + Tauri 2 (`src-tauri/`). Reads the machine once a
   second on its own thread (`src-tauri/src/sampler.rs`): `sysinfo` for CPU,
-  memory, processes and filesystems, `/proc/diskstats` for disk rates, and
+  memory, processes and filesystems, `/proc/diskstats` for disk rates and
+  busy time, and
   NVIDIA's NVML library (`nvml-wrapper`) for the GPU and each program's use
   of it.
 - **Tray**: `ksni` (the freedesktop StatusNotifierItem protocol), not

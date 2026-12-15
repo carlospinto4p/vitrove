@@ -26,6 +26,8 @@ pub struct Point {
     /// Bytes written to the disks per second.
     #[cfg_attr(test, ts(type = "number"))]
     pub write: u64,
+    /// Share of the time the busiest disk was busy, 0 to 100.
+    pub disk_busy: f32,
     /// Share of time the GPU was busy, 0 to 100. `None`: no GPU reading.
     pub gpu: Option<u32>,
     /// GPU memory in use, in bytes.

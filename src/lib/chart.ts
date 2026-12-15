@@ -26,3 +26,15 @@ export function areaPoints(values: (number | null)[], max: number): string {
   const start = SLOTS - values.length;
   return `${start},${HEIGHT} ${linePoints(values, max)} ${SLOTS - 1},${HEIGHT}`;
 }
+
+/** A pie's radius: its circle is then 100 long, so a share in percent is
+ *  the length of its arc. */
+export const PIE_R = 50 / Math.PI;
+
+/** The SVG `stroke-dasharray` that draws `share` (0 to 1) of a pie's circle
+ *  and leaves the rest empty. A share outside 0 to 1 is drawn at the
+ *  nearest end. */
+export function pieDash(share: number): string {
+  const arc = +(Math.min(Math.max(share, 0), 1) * 100).toFixed(2);
+  return `${arc} ${+(100 - arc).toFixed(2)}`;
+}

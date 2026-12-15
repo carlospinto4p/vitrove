@@ -14,8 +14,11 @@
         "label": "main",
         "title": "Vitrove",
         "width": 460,
-        "height": 760,
+        "height": 320,
         "visible": false,
+        "decorations": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
         "backgroundColor": "#0f1317"
       }
     ],

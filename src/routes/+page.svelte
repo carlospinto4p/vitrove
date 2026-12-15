@@ -3,18 +3,37 @@
   import { onMount } from 'svelte';
   import type { Snapshot } from '../lib/bindings/Snapshot';
   import Chart from '../lib/Chart.svelte';
+  import Pie from '../lib/Pie.svelte';
   import Programs from '../lib/Programs.svelte';
   import Section from '../lib/Section.svelte';
   import { bytes, niceMax, pct, rate } from '../lib/format';
-  import { cpuRows, diskRows, gpuRows, memRows } from '../lib/view';
+  import { cpuRows, diskRows, gpuRows, mainSpace, memRows, share } from '../lib/view';
 
-  /** How often the window asks for a new reading: as often as Rust reads. */
+  /** How often the popup asks for a new reading: as often as Rust reads. */
   const EVERY_MS = 1000;
   /** The disk chart's smallest top, so an idle disk is a flat line. */
   const DISK_FLOOR = 1024 ** 2;
 
   let snap = $state<Snapshot | null>(null);
   let error = $state('');
+  let main = $state<HTMLElement>();
+
+  // The popup is as tall as its content: a section opening or closing
+  // resizes it (src-tauri/src/window.rs keeps it beside the tray icon).
+  $effect(() => {
+    if (!main) return;
+    const el = main;
+    const fit = () =>
+      invoke('fit', { height: el.getBoundingClientRect().height }).catch((e) =>
+        console.warn('could not resize the popup:', e));
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
+  function onkeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') invoke('hide').catch((err) => console.warn('could not hide the popup:', err));
+  }
 
   async function read() {
     try {
@@ -34,9 +53,12 @@
   const h = $derived(snap?.history ?? []);
   const last = $derived(h.at(-1));
   const diskMax = $derived(niceMax(h.flatMap((p) => [p.read, p.write]), DISK_FLOOR));
+  const space = $derived(mainSpace(snap?.spaces ?? []));
 </script>
 
-<main>
+<svelte:window {onkeydown} />
+
+<main bind:this={main}>
   {#if error}
     <p class="error">Could not read the machine: {error}</p>
   {/if}
@@ -44,17 +66,31 @@
     <p class="muted">Reading…</p>
   {:else}
     <Section title="CPU" summary="{pct(last.cpu)} of {snap.cores} cores">
+      {#snippet pies()}
+        <Pie kind="cpu" label="CPU" share={last.cpu / 100} />
+      {/snippet}
       <Chart max={100} series={[{ label: 'CPU', kind: 'cpu', values: h.map((p) => p.cpu) }]} />
       <Programs kind="cpu" rows={cpuRows(snap.cpu_top)} empty="Nothing is using the CPU." />
     </Section>
 
     <Section title="Memory" summary="{bytes(last.mem)} of {bytes(snap.mem_total)}">
+      {#snippet pies()}
+        <Pie kind="mem" label="Memory" share={share(last.mem, snap!.mem_total)} />
+      {/snippet}
       <Chart max={snap.mem_total}
         series={[{ label: 'Memory', kind: 'mem', values: h.map((p) => p.mem) }]} />
       <Programs kind="mem" rows={memRows(snap.mem_top, snap.mem_total)} empty="No programs read yet." />
     </Section>
 
-    <Section title="Disk" summary="read {rate(last.read)} · write {rate(last.write)}">
+    <Section title="Disk" summary="read {rate(last.read)} · write {rate(last.write)}{space
+      ? ` · ${space.mount} ${bytes(space.used)} of ${bytes(space.total)}` : ''}">
+      {#snippet pies()}
+        <Pie kind="disk" label="Disk busy" caption="busy" share={last.disk_busy / 100} />
+        {#if space}
+          <Pie kind="space" label="Space used on {space.mount}" caption="space"
+            share={share(space.used, space.total)} />
+        {/if}
+      {/snippet}
       <Chart max={diskMax} series={[
         { label: 'Read', kind: 'read', values: h.map((p) => p.read) },
         { label: 'Write', kind: 'write', values: h.map((p) => p.write) },
@@ -81,6 +117,11 @@
     {#if snap.gpu_name && snap.gpu_mem_total}
       <Section title="GPU"
         summary="{pct(last.gpu ?? 0)} · {bytes(last.gpu_mem ?? 0)} of {bytes(snap.gpu_mem_total)}">
+        {#snippet pies()}
+          <Pie kind="gpu" label="GPU busy" caption="busy" share={(last.gpu ?? 0) / 100} />
+          <Pie kind="gpu-mem" label="GPU memory" caption="memory"
+            share={share(last.gpu_mem ?? 0, snap!.gpu_mem_total!)} />
+        {/snippet}
         <Chart max={100} series={[
           { label: 'GPU busy', kind: 'gpu', values: h.map((p) => p.gpu) },
           { label: 'GPU memory', kind: 'gpu-mem',
@@ -93,9 +134,7 @@
         <Programs kind="gpu" rows={gpuRows(snap.gpu_top)} empty="No program is using the GPU." />
       </Section>
     {:else}
-      <Section title="GPU" summary="">
-        <p class="muted">No NVIDIA GPU reading.</p>
-      </Section>
+      <Section title="GPU" summary="No NVIDIA GPU reading." />
     {/if}
   {/if}
 </main>

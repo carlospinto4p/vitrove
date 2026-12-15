@@ -2,14 +2,18 @@
 
 ### 2026.12.15 (v0.1.0)
 
-- [ ] **[manual]** Check v0.1.0 on the desktop. Run
+- [ ] **[manual]** Check v0.2.0 on the desktop. Run
   `scripts/install-desktop-entry.sh`, then open Vitrove from the app menu.
-  A pass: the chip icon is in the tray; a left click opens the window and
-  a second one hides it; a right click shows Show Vitrove and Quit; the
-  tooltip shows CPU, memory and GPU use; the window's four sections fill
-  in within a few seconds; closing the window leaves the icon in the tray.
-  Nobody has seen the tray icon yet: the off-screen screenshots have no
-  tray.
+  A pass: the chip icon is in the tray; a left click opens the popup beside
+  it, with no frame and no taskbar entry, and a second click hides it; a
+  click elsewhere or Escape hides it too; the four rows show their pies
+  within a few seconds, and a click on a row opens its chart and programs
+  and the popup grows to fit; a right click on the icon shows Show Vitrove
+  and Quit; the tooltip shows CPU, memory and GPU use. The off-screen
+  screenshots have no tray and no X11, so nobody has seen the popup's
+  placement or its hiding yet. If WebKit's `Failed to create GBM buffer`
+  (printed under XWayland on 2026-12-15) leaves the popup blank, try
+  `WEBKIT_DISABLE_DMABUF_RENDERER=1`.
 - [ ] Improve the icon. The owner kept the first draft (a chip with a
   green heartbeat line, `src-tauri/icons/app-icon.svg`) on 2026-12-15 and
   asked for a better one later. The tray PNGs and the app-menu sizes are
@@ -31,6 +35,3 @@
 - [ ] Name script processes after their script. Every Python program is
   listed as `python3`, every Node one as `node` (`program_name` in
   `src-tauri/src/programs.rs` uses the program file's name).
-- [ ] The window is taller than it opens (460×760): the GPU section needs
-  a scroll. Decide whether to make the sections more compact or the
-  window taller.

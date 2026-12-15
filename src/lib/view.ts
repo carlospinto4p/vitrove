@@ -1,9 +1,24 @@
-// What the window shows, worked out from a snapshot apart from drawing it.
+// What the popup shows, worked out from a snapshot apart from drawing it.
 
 import type { GpuUsage } from './bindings/GpuUsage';
+import type { Space } from './bindings/Space';
 import type { Usage } from './bindings/Usage';
 import type { Row } from './Programs.svelte';
 import { bytes, pct, rate } from './format';
+
+/** `part` as a share of `total`, 0 to 1; 0 while the total is unknown. */
+export function share(part: number, total: number): number {
+  return total > 0 ? Math.min(Math.max(part / total, 0), 1) : 0;
+}
+
+/** The filesystem the disk pie shows: the one mounted at `/`, else the
+ *  largest. */
+export function mainSpace(spaces: Space[]): Space | undefined {
+  return (
+    spaces.find((s) => s.mount === '/') ??
+    spaces.reduce<Space | undefined>((a, s) => (!a || s.total > a.total ? s : a), undefined)
+  );
+}
 
 /** CPU rows: each a share of all cores, so they add up to the total. */
 export function cpuRows(top: Usage[]): Row[] {

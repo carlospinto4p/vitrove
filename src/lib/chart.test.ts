@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { areaPoints, HEIGHT, linePoints, SLOTS } from './chart';
+import { areaPoints, HEIGHT, linePoints, PIE_R, pieDash, SLOTS } from './chart';
+
+describe('pieDash', () => {
+  it('draws the share of a circle 100 long', () => {
+    expect(2 * Math.PI * PIE_R).toBeCloseTo(100);
+    expect(pieDash(0.25)).toBe('25 75');
+    expect(pieDash(0.12345)).toBe('12.35 87.65');
+  });
+
+  it('draws a share outside 0 to 1 at the nearest end', () => {
+    expect(pieDash(-0.5)).toBe('0 100');
+    expect(pieDash(1.7)).toBe('100 0');
+  });
+});
 
 describe('linePoints', () => {
   it('puts the newest value at the right edge', () => {

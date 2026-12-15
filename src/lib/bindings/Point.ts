@@ -25,6 +25,10 @@ read: number,
  */
 write: number, 
 /**
+ * Share of the time the busiest disk was busy, 0 to 100.
+ */
+disk_busy: number, 
+/**
  * Share of time the GPU was busy, 0 to 100. `None`: no GPU reading.
  */
 gpu: number | null, 
