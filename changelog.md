@@ -1,6 +1,16 @@
 ## Changelog - vitrove
 
 
+### v0.2.2 - 16th December 2026
+
+- **Fixed: a tray click opened the popup on the wrong screen.** Under
+  XWayland the cursor is only known over the app's own windows, so a click
+  on the panel read wherever the cursor last left one. The popup now opens
+  at the point KDE sends with the click (`tray_point` in
+  `src-tauri/src/window.rs`), and falls back to the cursor only when none
+  is sent. Show Vitrove in the menu opens where the icon was last clicked.
+
+
 ### v0.2.1 - 15th December 2026
 
 - **Fixed: the popup was blank.** Under XWayland with an NVIDIA card

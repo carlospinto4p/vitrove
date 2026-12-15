@@ -10,11 +10,10 @@
   within a few seconds, and a click on a row opens its chart and programs
   and the popup grows to fit; a right click on the icon shows Show Vitrove
   and Quit; the tooltip shows CPU, memory and GPU use. The off-screen
-  screenshots have no tray and no X11. The owner saw the popup draw on
-  2026-12-15 (after v0.2.1's renderer fix); still to check: it opens just
-  above the tray icon, and not over the panel; started from the app menu
-  it opens in the bottom-right corner; a drag (Alt+drag) puts it straight
-  back.
+  screenshots have no tray and no X11. The owner saw the popup draw and
+  open just above the tray icon on 2026-12-16 (v0.2.2); still to check: it
+  does not cover the panel; started from the app menu it opens in the
+  bottom-right corner; a drag (Alt+drag) puts it straight back.
 - [ ] Improve the icon. The owner kept the first draft (a chip with a
   green heartbeat line, `src-tauri/icons/app-icon.svg`) on 2026-12-15 and
   asked for a better one later. The tray PNGs and the app-menu sizes are

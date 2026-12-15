@@ -135,11 +135,33 @@ pub fn corner(area: Rect) -> (i32, i32) {
     (area.x + area.w as i32, area.y + area.h as i32)
 }
 
-/// Open the popup from a click on the tray icon or its menu: the cursor is
-/// on the tray, so the popup opens there, and later opens go there too.
-pub fn show_from_tray(app: &AppHandle) {
-    if let Ok(c) = app.cursor_position() {
-        state(app).at = Some((c.x.round() as i32, c.y.round() as i32));
+/// Where a click on the tray icon was: the point the tray sends with it, or
+/// the cursor when the tray sends none (0,0). The cursor is the last resort:
+/// under XWayland it is only known over the app's own windows, so a click
+/// on the panel, which is a Wayland window, reads wherever the cursor last
+/// left one (on 2026-12-15 a click on the tray read 1909,557).
+pub fn tray_point(sent: (i32, i32), cursor: Option<(i32, i32)>) -> Option<(i32, i32)> {
+    if sent != (0, 0) {
+        Some(sent)
+    } else {
+        cursor
+    }
+}
+
+/// Open the popup from a click on the tray icon at `sent`, the point the
+/// tray sent with it. The popup opens there, and later opens go there too.
+pub fn show_from_tray(app: &AppHandle, sent: (i32, i32)) {
+    let cursor = app
+        .cursor_position()
+        .ok()
+        .map(|c| (c.x.round() as i32, c.y.round() as i32));
+    let at = tray_point(sent, cursor);
+    log::info(&format!(
+        "tray click: sent {},{}, cursor {cursor:?}, using {at:?}",
+        sent.0, sent.1
+    ));
+    if at.is_some() {
+        state(app).at = at;
     }
     show(app);
 }
@@ -222,16 +244,16 @@ pub fn hide_on_focus_loss(app: &AppHandle) {
     }
 }
 
-/// What a left click on the tray icon does: hide the popup when it is
-/// open, open it when it is hidden.
-pub fn toggle(app: &AppHandle) {
+/// What a left click on the tray icon at `sent` (the point the tray sent
+/// with it) does: hide the popup when it is open, open it when it is hidden.
+pub fn toggle(app: &AppHandle, sent: (i32, i32)) {
     let Some(w) = main_window(app) else {
         return;
     };
     if w.is_visible().unwrap_or(false) {
         hide(app);
     } else if opens(state(app).focus_hid.map(|t| t.elapsed())) {
-        show_from_tray(app);
+        show_from_tray(app, sent);
     }
 }
 
@@ -299,6 +321,21 @@ mod tests {
     fn with_no_tray_click_yet_it_opens_in_the_bottom_right_corner() {
         assert_eq!(corner(AREA), (1920, 1036));
         assert_eq!(place(corner(AREA), 460, 300, AREA), (1460, 736));
+    }
+
+    #[test]
+    fn a_tray_click_uses_the_point_the_tray_sends() {
+        // The cursor read under XWayland on 2026-12-15, far from the tray.
+        assert_eq!(
+            tray_point((3850, 1066), Some((1909, 557))),
+            Some((3850, 1066))
+        );
+    }
+
+    #[test]
+    fn a_tray_that_sends_no_point_falls_back_to_the_cursor() {
+        assert_eq!(tray_point((0, 0), Some((1909, 557))), Some((1909, 557)));
+        assert_eq!(tray_point((0, 0), None), None);
     }
 
     #[test]

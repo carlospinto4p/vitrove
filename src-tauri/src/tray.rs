@@ -78,15 +78,17 @@ impl ksni::Tray for Tray {
         }
     }
 
-    fn activate(&mut self, _x: i32, _y: i32) {
-        window::toggle(&self.app);
+    fn activate(&mut self, x: i32, y: i32) {
+        window::toggle(&self.app, (x, y));
     }
 
     fn menu(&self) -> Vec<MenuItem<Self>> {
         vec![
             StandardItem {
                 label: "Show Vitrove".into(),
-                activate: Box::new(|t: &mut Self| window::show_from_tray(&t.app)),
+                // A menu click sends no point: open where the tray icon was
+                // last clicked.
+                activate: Box::new(|t: &mut Self| window::show(&t.app)),
                 ..Default::default()
             }
             .into(),
