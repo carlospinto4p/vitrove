@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vitrove</title>
+    <!-- Paint the dark background before the app loads, so a launch shows no flash.
+         The page's other colours are in src/app.css. The window's
+         own "backgroundColor" in src-tauri/tauri.conf.json is the same colour. -->
+    <style>
+      :root { --bg: #0f1317; color-scheme: dark; }
+      html { background: var(--bg); }
+      /* Here, not in a style attribute: the CSP blocks those. */
+      body > div { display: contents; }
+    </style>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div>%sveltekit.body%</div>
+  </body>
+</html>

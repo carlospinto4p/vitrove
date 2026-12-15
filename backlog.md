@@ -1,0 +1,36 @@
+# vitrove Backlog
+
+### 2026.12.15 (v0.1.0)
+
+- [ ] **[manual]** Check v0.1.0 on the desktop. Run
+  `scripts/install-desktop-entry.sh`, then open Vitrove from the app menu.
+  A pass: the chip icon is in the tray; a left click opens the window and
+  a second one hides it; a right click shows Show Vitrove and Quit; the
+  tooltip shows CPU, memory and GPU use; the window's four sections fill
+  in within a few seconds; closing the window leaves the icon in the tray.
+  Nobody has seen the tray icon yet: the off-screen screenshots have no
+  tray.
+- [ ] Improve the icon. The owner kept the first draft (a chip with a
+  green heartbeat line, `src-tauri/icons/app-icon.svg`) on 2026-12-15 and
+  asked for a better one later. The tray PNGs and the app-menu sizes are
+  made from that SVG with `corepack pnpm tauri icon <1024px png>`, plus
+  `64x64.png` by hand (the tray uses `32x32.png` and `64x64.png`).
+- [ ] Measure what Vitrove itself costs. The debug build used about 1% of
+  all cores (about 16% of one core) in an off-screen run on 2026-12-15;
+  read the release build's figure with `top -p <pid>` over a
+  minute. If it is high, the per-process read once a second
+  (`src-tauri/src/sampler.rs`, `refresh_processes_specifics`) is the first
+  suspect.
+- [ ] Count a program's memory once. The memory list adds up each
+  process's resident memory, so memory shared between a program's
+  processes is counted once per process: a browser with 44 processes
+  showed 13 GiB while the whole machine used 15 GiB. The kernel's
+  `/proc/<pid>/smaps_rollup` gives each process's proportional share
+  (`Pss`), which adds up correctly, but costs more to read; measure it
+  first.
+- [ ] Name script processes after their script. Every Python program is
+  listed as `python3`, every Node one as `node` (`program_name` in
+  `src-tauri/src/programs.rs` uses the program file's name).
+- [ ] The window is taller than it opens (460×760): the GPU section needs
+  a scroll. Decide whether to make the sections more compact or the
+  window taller.

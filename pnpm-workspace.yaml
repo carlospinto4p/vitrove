@@ -1,0 +1,5 @@
+# pnpm 11+ blocks every dependency's install scripts by default. Each entry
+# is an explicit deny (`false`): the install succeeds without running that
+# package's build script. Set `true` only after auditing the script.
+allowBuilds:
+  esbuild: false

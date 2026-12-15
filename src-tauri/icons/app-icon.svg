@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- chip pins -->
+  <g stroke="#7dd3fc" stroke-width="3" stroke-linecap="round">
+    <line x1="22" y1="4" x2="22" y2="11"/><line x1="32" y1="4" x2="32" y2="11"/><line x1="42" y1="4" x2="42" y2="11"/>
+    <line x1="22" y1="53" x2="22" y2="60"/><line x1="32" y1="53" x2="32" y2="60"/><line x1="42" y1="53" x2="42" y2="60"/>
+    <line x1="4" y1="22" x2="11" y2="22"/><line x1="4" y1="42" x2="11" y2="42"/>
+    <line x1="53" y1="22" x2="60" y2="22"/><line x1="53" y1="42" x2="60" y2="42"/>
+  </g>
+  <!-- chip body -->
+  <rect x="11" y="11" width="42" height="42" rx="8" fill="#0f172a" stroke="#7dd3fc" stroke-width="3"/>
+  <!-- pulse trace -->
+  <polyline points="15,34 23,34 27,25 32,43 37,20 41,34 49,34"
+            fill="none" stroke="#34d399" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

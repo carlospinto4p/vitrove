@@ -1,0 +1,101 @@
+# See https://pre-commit.com for more information.
+# How to use:
+#   - install pre-commit (e.g. `uvx pre-commit install`)
+#   - run hooks: `uvx pre-commit run --all-files`
+# The changelog guards are pure-bash `language: script` hooks: they run
+# directly via their `#!/usr/bin/env bash` shebang, so they need no
+# language runtime.
+repos:
+  - repo: local
+    hooks:
+      - id: check-changelog-headers
+        name: Changelog header overwrite guard
+        entry: .pre-commit-scripts/check_changelog_headers.sh
+        language: script
+        pass_filenames: false
+        files: '(^|/)changelog\.md$|(^|/)changelog/.*\.md$'
+  - repo: local
+    hooks:
+      - id: check-version-changelog
+        name: Version bump needs a changelog entry
+        entry: .pre-commit-scripts/check_version_changelog.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+  - repo: local
+    hooks:
+      - id: check-no-nul-bytes
+        name: Reject NUL bytes in text files
+        entry: .pre-commit-scripts/check_no_nul_bytes.sh
+        language: script
+        # Only files pre-commit classifies as text — real binaries (images,
+        # fonts) legitimately contain NUL and must not be flagged.
+        types: [text]
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt --check (src-tauri)
+        entry: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+        language: system
+        files: '^src-tauri/.*\.rs$'
+        pass_filenames: false
+  - repo: local
+    hooks:
+      # Filtered to Rust files and the crate's manifest and lock, so
+      # frontend/docs commits pay nothing. Slow only after a dep bump or
+      # `cargo clean`, when the whole Tauri tree must be re-checked.
+      - id: cargo-clippy
+        name: cargo clippy -D warnings (src-tauri)
+        entry: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+        language: system
+        files: '^src-tauri/(.*\.rs|Cargo\.(toml|lock))$'
+        pass_filenames: false
+  - repo: local
+    hooks:
+      # There is no CI, so this is the only place a failing test stops a
+      # commit. It also rewrites src/lib/bindings/ from the Rust structs: a
+      # binding out of step with its struct is changed, and pre-commit
+      # fails the commit because a hook modified a file.
+      - id: cargo-test
+        name: cargo test (src-tauri)
+        entry: cargo test --manifest-path src-tauri/Cargo.toml
+        language: system
+        files: '^(src-tauri/(.*\.rs|Cargo\.(toml|lock))|src/lib/bindings/.*\.ts)$'
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: vitest
+        name: vitest (src)
+        entry: corepack pnpm test
+        language: system
+        files: '^(src/.*\.(ts|svelte)|vitest?\.config\.js|package\.json)$'
+        pass_filenames: false
+  - repo: local
+    hooks:
+      # Type errors in components, which vitest does not see.
+      - id: svelte-check
+        name: svelte-check (src)
+        entry: corepack pnpm check
+        language: system
+        files: '^(src/.*\.(ts|js|svelte|html)|tsconfig\.json|package\.json)$'
+        pass_filenames: false
+  - repo: local
+    hooks:
+      # Settings and explained ignores live in .cargo/audit.toml. Needs
+      # `cargo install cargo-audit --locked` and network access to fetch the
+      # RustSec advisory database. The script explains why it is not a bare
+      # `cargo audit` entry.
+      - id: cargo-audit
+        name: cargo audit (src-tauri/Cargo.lock)
+        entry: .pre-commit-scripts/cargo_audit.sh
+        language: script
+        files: '^(src-tauri/Cargo\.lock|\.cargo/audit\.toml)$'
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: warn-unstaged-claude
+        name: Unstaged .claude/ changes
+        entry: python .pre-commit-scripts/check_unstaged_claude.py
+        language: system
+        pass_filenames: false
+        always_run: true

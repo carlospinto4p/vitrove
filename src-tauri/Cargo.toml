@@ -1,0 +1,33 @@
+[package]
+name = "vitrove"
+version = "0.1.0"
+description = "Tray app that shows this machine's CPU, memory, disk and GPU use, and which programs use them."
+edition = "2021"
+publish = false
+
+[lib]
+name = "vitrove_lib"
+crate-type = ["rlib"]
+
+[profile.dev]
+# Line numbers only: backtraces still name files and lines, and the linker
+# has far less debug data to write in `tauri dev` and `cargo test`.
+debug = "line-tables-only"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# No `tray-icon` feature: Tauri's tray sends no clicks on Linux, so the
+# tray is drawn with ksni (src/tray.rs).
+tauri = { version = "2", features = ["image-png"] }
+serde = { version = "1", features = ["derive"] }
+tauri-plugin-single-instance = "2"
+ksni = { version = "0.3.9", features = ["blocking"] }
+sysinfo = { version = "0.40.5", default-features = false, features = ["system", "disk"] }
+# Loads libnvidia-ml.so when the app starts; with no NVIDIA driver the GPU
+# section says so and the rest of the app works.
+nvml-wrapper = "0.13.0"
+
+[dev-dependencies]
+ts-rs = "12.0.1"

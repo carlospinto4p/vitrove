@@ -1,0 +1,32 @@
+/* The window's styles. `--bg` and `color-scheme` are set in `src/app.html`. */
+:root {
+  --surface: #161b20;
+  --text: #e4e7ea;
+  --muted: #9aa3ab;
+  --border: #252c32;
+  --cpu: #4c8dff;
+  --mem: #b48cff;
+  --read: #34d399;
+  --write: #f2a65a;
+  --gpu: #7dd3fc;
+  --gpu-mem: #f28bb4;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 0.95rem;
+  background: var(--bg);
+  color: var(--text);
+}
+main {
+  padding: 0.75rem 0.9rem 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.num {
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--muted);
+}
