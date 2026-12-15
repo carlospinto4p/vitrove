@@ -1,6 +1,12 @@
 ## Changelog - vitrove
 
 
+### v0.1.1 - 15th December 2026
+
+- Added `LICENSE`: the MIT licence. `package.json` and
+  `src-tauri/Cargo.toml` declare it.
+
+
 ### v0.1.0 - 15th December 2026
 
 - A tray app, built with Tauri 2 and SvelteKit, that shows the machine's

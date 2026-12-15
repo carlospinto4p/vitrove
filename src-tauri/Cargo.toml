@@ -1,7 +1,8 @@
 [package]
 name = "vitrove"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tray app that shows this machine's CPU, memory, disk and GPU use, and which programs use them."
+license = "MIT"
 edition = "2021"
 publish = false
 
