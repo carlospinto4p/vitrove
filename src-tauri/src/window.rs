@@ -63,6 +63,73 @@ struct State {
     moved_back: u32,
     /// When it last hid on losing the focus.
     focus_hid: Option<Instant>,
+    /// Counts the mouse's crossings into and out of the popup, and its
+    /// opens: a hide after leaving goes ahead only if nothing since.
+    crossings: u64,
+}
+
+/// How long the mouse may be outside the popup before it hides: half a
+/// second, asked by the owner on 2026-12-16 after trying one.
+const LEAVE: Duration = Duration::from_millis(500);
+
+/// The mouse left the popup: hide it after `LEAVE`, unless the mouse comes
+/// back or the popup opens again first.
+fn left(app: &AppHandle) {
+    let mine = {
+        let mut s = state(app);
+        s.crossings += 1;
+        s.crossings
+    };
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(LEAVE);
+        if state(&app).crossings == mine {
+            log::info("hiding the popup: the mouse left it");
+            hide(&app);
+        }
+    });
+}
+
+/// The mouse came into the popup: a hide waiting for it to stay out is off.
+fn entered(app: &AppHandle) {
+    state(app).crossings += 1;
+}
+
+/// Watch the popup's GTK window for the mouse leaving and entering it. A
+/// click on the KDE panel moves no focus, so the popup cannot hide on
+/// losing the focus there, and under XWayland it sees no clicks on Wayland
+/// windows such as the panel. The web page saw neither `mouseleave` nor
+/// `mouseout` when the mouse left, on 2026-12-16; GTK's window does.
+#[cfg(target_os = "linux")]
+pub fn watch_mouse(app: &AppHandle) {
+    use gtk::gdk::{EventMask, NotifyType};
+    use gtk::glib::Propagation;
+    use gtk::prelude::*;
+
+    let Some(w) = main_window(app) else {
+        return;
+    };
+    let gw = match w.gtk_window() {
+        Ok(gw) => gw,
+        Err(e) => return log::warn(&format!("could not watch the mouse: {e}")),
+    };
+    gw.add_events(EventMask::ENTER_NOTIFY_MASK | EventMask::LEAVE_NOTIFY_MASK);
+    // A crossing into or out of one of the popup's own parts, such as the
+    // web page, is not the mouse leaving the popup.
+    let a = app.clone();
+    gw.connect_leave_notify_event(move |_, e| {
+        if e.detail() != NotifyType::Inferior {
+            left(&a);
+        }
+        Propagation::Proceed
+    });
+    let a = app.clone();
+    gw.connect_enter_notify_event(move |_, e| {
+        if e.detail() != NotifyType::Inferior {
+            entered(&a);
+        }
+        Propagation::Proceed
+    });
 }
 
 /// How many times the popup is moved back to its place each time it opens.
@@ -177,6 +244,7 @@ pub fn show(app: &AppHandle) {
     let at = {
         let mut s = state(app);
         s.moved_back = 0;
+        s.crossings += 1;
         if s.at.is_none() {
             s.at = app.primary_monitor().ok().flatten().map(|m| {
                 let a = m.work_area();

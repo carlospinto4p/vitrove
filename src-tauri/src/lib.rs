@@ -29,9 +29,10 @@ fn fit(app: AppHandle, height: f64) {
     window::fit(&app, height);
 }
 
-/// Hide the popup, as Escape does.
+/// Hide the popup because of `why`, such as Escape or the mouse leaving it.
 #[tauri::command]
-fn hide(app: AppHandle) {
+fn hide(app: AppHandle, why: String) {
+    log::info(&format!("hiding the popup: {why}"));
     window::hide(&app);
 }
 
@@ -59,6 +60,8 @@ pub fn run() {
                     t.update(|tray| tray.set_tip(text));
                 }
             });
+            #[cfg(target_os = "linux")]
+            window::watch_mouse(handle);
             // The popup is created hidden (tauri.conf.json), so a start with
             // --hidden never flashes it. Without a tray icon there would be
             // no way to reach a hidden popup, so it opens anyway.

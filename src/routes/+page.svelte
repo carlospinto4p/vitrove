@@ -7,7 +7,6 @@
   import Programs from '../lib/Programs.svelte';
   import Section from '../lib/Section.svelte';
   import { bytes, niceMax, pct, rate } from '../lib/format';
-  import { hideOnLeave } from '../lib/leave';
   import { cpuRows, diskRows, gpuRows, mainSpace, memRows, share } from '../lib/view';
 
   /** How often the popup asks for a new reading: as often as Rust reads. */
@@ -32,10 +31,11 @@
     return () => ro.disconnect();
   });
 
-  const hide = () => invoke('hide').catch((err) => console.warn('could not hide the popup:', err));
+  const hide = (why: string) =>
+    invoke('hide', { why }).catch((err) => console.warn('could not hide the popup:', err));
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.key === 'Escape') hide();
+    if (e.key === 'Escape') hide('Escape');
   }
 
   async function read() {
@@ -50,13 +50,7 @@
   onMount(() => {
     read();
     const id = setInterval(read, EVERY_MS);
-    // A click on the KDE panel moves no focus, so the popup also hides
-    // once the mouse leaves it (src/lib/leave.ts).
-    const stop = hideOnLeave(document.documentElement, hide);
-    return () => {
-      clearInterval(id);
-      stop();
-    };
+    return () => clearInterval(id);
   });
 
   const h = $derived(snap?.history ?? []);

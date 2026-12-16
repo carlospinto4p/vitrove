@@ -27,9 +27,10 @@ rationale lives in the docs or ADRs it cites.
 - **The window is a popup beside the tray icon, with no taskbar entry**, so
   the app runs through XWayland. Chosen by the owner on 2026-12-15 over a
   framed window under Wayland itself.
-- **The popup hides once the mouse has left it for a second**, so a click
-  on the panel closes it too. Chosen by the owner on 2026-12-16 over
-  leaving it open on a panel click.
+- **The popup hides once the mouse has left it for half a second**, so a
+  click on the panel closes it too. Chosen by the owner on 2026-12-16 over
+  leaving it open on a panel click; half a second, not one, asked the same
+  day.
 - **One row per resource, with pie charts, closed until clicked.** Asked by
   the owner on 2026-12-15. The disk row shows both time busy and space used,
   chosen by the owner the same day.

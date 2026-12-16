@@ -1,6 +1,17 @@
 ## Changelog - vitrove
 
 
+### v0.2.4 - 16th December 2026
+
+- **Fixed: moving the mouse off the popup did not hide it.** v0.2.3 watched
+  the web page for the mouse leaving, and under XWayland the page never
+  heard of it, by `mouseleave` or `mouseout`. The popup's GTK window does
+  get it, so `watch_mouse` in `src-tauri/src/window.rs` watches there now,
+  and `src/lib/leave.ts` is gone.
+- The popup hides half a second after the mouse leaves, not one.
+- The app's log says why the popup hid: Escape, or the mouse leaving it.
+
+
 ### v0.2.3 - 16th December 2026
 
 - **The popup hides once the mouse has left it for a second**, unless the

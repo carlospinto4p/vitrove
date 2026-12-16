@@ -9,7 +9,7 @@ and the icon's tooltip gives the current CPU, memory and GPU use. The popup
 has one row per resource with pie charts of its current use; a click on a
 row opens it to show a chart of the last 5 minutes and the programs using
 it most. A click in another window, Escape, or the mouse leaving the
-popup for a second hides it (a click on the KDE panel moves no focus, so
+popup for half a second hides it (a click on the KDE panel moves no focus, so
 only the last one works there).
 
 The app runs through XWayland (`src-tauri/src/main.rs`): under Wayland an
