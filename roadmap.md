@@ -12,8 +12,8 @@ rationale lives in the docs or ADRs it cites.
 
 1. **Check v0.2.0 by hand**: the tray icon, its clicks and tooltip, and the
    popup's four rows (the `[manual]` item in `backlog.md`, 2026.12.15).
-2. **A better icon**: the owner kept the first draft for now and asked for
-   it to be improved later (backlog, 2026.12.15).
+2. **A better icon**: done in v0.2.5, a gauge in the "rove" family's look
+   (seen at tray size by hand in step 1).
 
 ## Standing invariants (apply to every session)
 
@@ -31,6 +31,9 @@ rationale lives in the docs or ADRs it cites.
   click on the panel closes it too. Chosen by the owner on 2026-12-16 over
   leaving it open on a panel click; half a second, not one, asked the same
   day.
+- **The icon shares the "rove" family's look with netrove**: a dark rounded
+  square, one shape outlined in green (`#3ddc97`), a green and light-grey
+  needle. Asked by the owner on 2026-12-16, who chose the gauge.
 - **One row per resource, with pie charts, closed until clicked.** Asked by
   the owner on 2026-12-15. The disk row shows both time busy and space used,
   chosen by the owner the same day.

@@ -4,7 +4,8 @@
 
 - [ ] **[manual]** Check v0.2.0 on the desktop. Run
   `scripts/install-desktop-entry.sh`, then open Vitrove from the app menu.
-  A pass: the chip icon is in the tray; a left click opens the popup beside
+  A pass: the gauge icon (v0.2.5) is in the tray and the app menu, and is
+  clear at tray size; a left click opens the popup beside
   it, with no frame and no taskbar entry, and a second click hides it; a
   click elsewhere or Escape hides it too; the four rows show their pies
   within a few seconds, and a click on a row opens its chart and programs
@@ -16,11 +17,6 @@
   bottom-right corner; a drag (Alt+drag) puts it straight back. Moving
   the mouse off it hides it after half a second (owner, 2026-12-16,
   v0.2.4).
-- [ ] Improve the icon. The owner kept the first draft (a chip with a
-  green heartbeat line, `src-tauri/icons/app-icon.svg`) on 2026-12-15 and
-  asked for a better one later. The tray PNGs and the app-menu sizes are
-  made from that SVG with `corepack pnpm tauri icon <1024px png>`, plus
-  `64x64.png` by hand (the tray uses `32x32.png` and `64x64.png`).
 - [ ] Measure what Vitrove itself costs. The debug build used about 1% of
   all cores (about 16% of one core) in an off-screen run on 2026-12-15;
   read the release build's figure with `top -p <pid>` over a

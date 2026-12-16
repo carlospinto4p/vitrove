@@ -1,6 +1,15 @@
 ## Changelog - vitrove
 
 
+### v0.2.5 - 16th December 2026
+
+- **A new icon: a gauge**, in the look Vitrove shares with netrove: a dark
+  rounded square, three quarters of a ring outlined in green, and
+  netrove's green and light-grey needle (`src-tauri/icons/app-icon.svg`).
+  The PNG, ICO and ICNS sizes are made from it with `tauri icon`; the
+  tray uses `32x32.png` and `64x64.png`.
+
+
 ### v0.2.4 - 16th December 2026
 
 - **Fixed: moving the mouse off the popup did not hide it.** v0.2.3 watched
