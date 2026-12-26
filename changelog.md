@@ -1,6 +1,17 @@
 ## Changelog - vitrove
 
 
+### v0.2.6 - 26th December 2026
+
+- Removed the `warn-unstaged-claude` pre-commit check and its script. It never
+  stopped a commit: pre-commit sets unstaged edits aside before it runs any
+  hook.
+- Updated the changelog scripts in `.pre-commit-scripts/` and `scripts/`: they
+  also read a Godot project's version, and skip crates copied into
+  `src-tauri/vendor/`.
+- `check_changelog_headers.sh` allows removing one copy of a doubled entry.
+
+
 ### v0.2.5 - 16th December 2026
 
 - **A new icon: a gauge**, in the look Vitrove shares with netrove: a dark

@@ -91,11 +91,3 @@ repos:
         language: script
         files: '^(src-tauri/Cargo\.lock|\.cargo/audit\.toml)$'
         pass_filenames: false
-  - repo: local
-    hooks:
-      - id: warn-unstaged-claude
-        name: Unstaged .claude/ changes
-        entry: python .pre-commit-scripts/check_unstaged_claude.py
-        language: system
-        pass_filenames: false
-        always_run: true

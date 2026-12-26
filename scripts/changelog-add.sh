@@ -26,7 +26,7 @@
 # Wrong-repo guard: when -f/--file is omitted, the default './changelog.md'
 # is resolved against the CWD, and the script then refuses to run unless
 # that directory's manifest (pyproject.toml / Cargo.toml / build.gradle.kts
-# / package.json) is already AT the <version> you're adding — the normal
+# / project.godot / package.json) is already AT the <version> you're adding — the normal
 # workflow bumps the manifest before adding the changelog entry. This turns
 # "wrong repo's changelog" from a silent write into a refusal. Pass -f/--file
 # explicitly (this always skips the check) when editing a changelog outside
@@ -102,6 +102,7 @@ if [[ "$file_explicit" -eq 0 ]]; then
     "src-tauri/Cargo.toml:^version\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
     "Cargo.toml:^version\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
     "app/build.gradle.kts:versionName\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
+    "project.godot:^config/version\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"" \
     "package.json:\"version\"\s*:\s*\"([0-9]+\.[0-9]+\.[0-9]+)\""
   do
     rel="${candidate%%:*}"
@@ -117,7 +118,7 @@ if [[ "$file_explicit" -eq 0 ]]; then
 
   version_num="${version#v}"
   if [[ -z "$manifest" ]]; then
-    echo "Refusing: no manifest (pyproject.toml/Cargo.toml/app/build.gradle.kts/package.json) with a parsable version found next to '$file'. Pass -f/--file explicitly to confirm the target repo." >&2
+    echo "Refusing: no manifest (pyproject.toml/Cargo.toml/app/build.gradle.kts/project.godot/package.json) with a parsable version found next to '$file'. Pass -f/--file explicitly to confirm the target repo." >&2
     exit 1
   fi
   if [[ "$manifest_ver" != "$version_num" ]]; then
