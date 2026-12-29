@@ -25,7 +25,8 @@
     const el = main;
     const fit = () =>
       invoke('fit', { height: el.getBoundingClientRect().height }).catch((e) =>
-        console.warn('could not resize the popup:', e));
+        console.warn('could not resize the popup:', e),
+      );
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
@@ -55,7 +56,12 @@
 
   const h = $derived(snap?.history ?? []);
   const last = $derived(h.at(-1));
-  const diskMax = $derived(niceMax(h.flatMap((p) => [p.read, p.write]), DISK_FLOOR));
+  const diskMax = $derived(
+    niceMax(
+      h.flatMap((p) => [p.read, p.write]),
+      DISK_FLOOR,
+    ),
+  );
   const space = $derived(mainSpace(snap?.spaces ?? []));
 </script>
 
@@ -80,30 +86,50 @@
       {#snippet pies()}
         <Pie kind="mem" label="Memory" share={share(last.mem, snap!.mem_total)} />
       {/snippet}
-      <Chart max={snap.mem_total}
-        series={[{ label: 'Memory', kind: 'mem', values: h.map((p) => p.mem) }]} />
-      <Programs kind="mem" rows={memRows(snap.mem_top, snap.mem_total)} empty="No programs read yet." />
+      <Chart
+        max={snap.mem_total}
+        series={[{ label: 'Memory', kind: 'mem', values: h.map((p) => p.mem) }]}
+      />
+      <Programs
+        kind="mem"
+        rows={memRows(snap.mem_top, snap.mem_total)}
+        empty="No programs read yet."
+      />
     </Section>
 
-    <Section title="Disk" summary="read {rate(last.read)} · write {rate(last.write)}{space
-      ? ` · ${space.mount} ${bytes(space.used)} of ${bytes(space.total)}` : ''}">
+    <Section
+      title="Disk"
+      summary="read {rate(last.read)} · write {rate(last.write)}{space
+        ? ` · ${space.mount} ${bytes(space.used)} of ${bytes(space.total)}`
+        : ''}"
+    >
       {#snippet pies()}
         <Pie kind="disk" label="Disk busy" caption="busy" share={last.disk_busy / 100} />
         {#if space}
-          <Pie kind="space" label="Space used on {space.mount}" caption="space"
-            share={share(space.used, space.total)} />
+          <Pie
+            kind="space"
+            label="Space used on {space.mount}"
+            caption="space"
+            share={share(space.used, space.total)}
+          />
         {/if}
       {/snippet}
-      <Chart max={diskMax} series={[
-        { label: 'Read', kind: 'read', values: h.map((p) => p.read) },
-        { label: 'Write', kind: 'write', values: h.map((p) => p.write) },
-      ]} />
+      <Chart
+        max={diskMax}
+        series={[
+          { label: 'Read', kind: 'read', values: h.map((p) => p.read) },
+          { label: 'Write', kind: 'write', values: h.map((p) => p.write) },
+        ]}
+      />
       <p class="legend muted">
         <span class="key read"></span>read <span class="key write"></span>write
         <span class="num">· top {rate(diskMax)}</span>
       </p>
-      <Programs kind="read" rows={diskRows(snap.disk_top)}
-        empty="None of your programs is using the disks." />
+      <Programs
+        kind="read"
+        rows={diskRows(snap.disk_top)}
+        empty="None of your programs is using the disks."
+      />
       <ul class="spaces">
         {#each snap.spaces as s (s.mount)}
           <li>
@@ -118,18 +144,32 @@
     </Section>
 
     {#if snap.gpu_name && snap.gpu_mem_total}
-      <Section title="GPU"
-        summary="{pct(last.gpu ?? 0)} · {bytes(last.gpu_mem ?? 0)} of {bytes(snap.gpu_mem_total)}">
+      <Section
+        title="GPU"
+        summary="{pct(last.gpu ?? 0)} · {bytes(last.gpu_mem ?? 0)} of {bytes(snap.gpu_mem_total)}"
+      >
         {#snippet pies()}
           <Pie kind="gpu" label="GPU busy" caption="busy" share={(last.gpu ?? 0) / 100} />
-          <Pie kind="gpu-mem" label="GPU memory" caption="memory"
-            share={share(last.gpu_mem ?? 0, snap!.gpu_mem_total!)} />
+          <Pie
+            kind="gpu-mem"
+            label="GPU memory"
+            caption="memory"
+            share={share(last.gpu_mem ?? 0, snap!.gpu_mem_total!)}
+          />
         {/snippet}
-        <Chart max={100} series={[
-          { label: 'GPU busy', kind: 'gpu', values: h.map((p) => p.gpu) },
-          { label: 'GPU memory', kind: 'gpu-mem',
-            values: h.map((p) => (p.gpu_mem === null ? null : (p.gpu_mem * 100) / snap!.gpu_mem_total!)) },
-        ]} />
+        <Chart
+          max={100}
+          series={[
+            { label: 'GPU busy', kind: 'gpu', values: h.map((p) => p.gpu) },
+            {
+              label: 'GPU memory',
+              kind: 'gpu-mem',
+              values: h.map((p) =>
+                p.gpu_mem === null ? null : (p.gpu_mem * 100) / snap!.gpu_mem_total!,
+              ),
+            },
+          ]}
+        />
         <p class="legend muted">
           <span class="key gpu"></span>busy <span class="key gpu-mem"></span>memory
           <span class="num">· {snap.gpu_name}</span>
@@ -161,10 +201,18 @@
   .key:first-child {
     margin-left: 0;
   }
-  .key.read { background: var(--read); }
-  .key.write { background: var(--write); }
-  .key.gpu { background: var(--gpu); }
-  .key.gpu-mem { background: var(--gpu-mem); }
+  .key.read {
+    background: var(--read);
+  }
+  .key.write {
+    background: var(--write);
+  }
+  .key.gpu {
+    background: var(--gpu);
+  }
+  .key.gpu-mem {
+    background: var(--gpu-mem);
+  }
   .spaces {
     list-style: none;
     margin: 0.6rem 0 0;

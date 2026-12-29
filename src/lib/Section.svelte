@@ -4,15 +4,24 @@
   /** One row of the popup: its pies, title and summary, and a click opens
    *  it to show `children` (the chart and the programs). Closed at first,
    *  so the popup stays small. A section with no `children` does not open. */
-  let { title, summary, pies, children }:
-    { title: string; summary: string; pies?: Snippet; children?: Snippet } = $props();
+  let {
+    title,
+    summary,
+    pies,
+    children,
+  }: { title: string; summary: string; pies?: Snippet; children?: Snippet } = $props();
 
   let open = $state(false);
 </script>
 
 <section>
-  <button type="button" class="head" aria-expanded={children ? open : undefined}
-    disabled={!children} onclick={() => (open = !open)}>
+  <button
+    type="button"
+    class="head"
+    aria-expanded={children ? open : undefined}
+    disabled={!children}
+    onclick={() => (open = !open)}
+  >
     {#if pies}<span class="pies">{@render pies()}</span>{/if}
     <span class="text">
       <span class="title">{title}</span>

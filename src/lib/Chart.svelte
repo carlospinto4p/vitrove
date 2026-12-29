@@ -10,8 +10,12 @@
   let { series, max }: { series: Series[]; max: number } = $props();
 </script>
 
-<svg viewBox="0 0 {SLOTS} {HEIGHT}" preserveAspectRatio="none" role="img"
-  aria-label={series.map((s) => s.label).join(', ')}>
+<svg
+  viewBox="0 0 {SLOTS} {HEIGHT}"
+  preserveAspectRatio="none"
+  role="img"
+  aria-label={series.map((s) => s.label).join(', ')}
+>
   {#each [0.25, 0.5, 0.75] as f (f)}
     <line class="grid" x1="0" x2={SLOTS} y1={HEIGHT * f} y2={HEIGHT * f} />
   {/each}
@@ -47,14 +51,34 @@
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
-  .cpu { --c: var(--cpu); }
-  .mem { --c: var(--mem); }
-  .disk { --c: var(--disk); }
-  .space { --c: var(--space); }
-  .read { --c: var(--read); }
-  .write { --c: var(--write); }
-  .gpu { --c: var(--gpu); }
-  .gpu-mem { --c: var(--gpu-mem); }
-  polygon { fill: var(--c); }
-  polyline { stroke: var(--c); }
+  .cpu {
+    --c: var(--cpu);
+  }
+  .mem {
+    --c: var(--mem);
+  }
+  .disk {
+    --c: var(--disk);
+  }
+  .space {
+    --c: var(--space);
+  }
+  .read {
+    --c: var(--read);
+  }
+  .write {
+    --c: var(--write);
+  }
+  .gpu {
+    --c: var(--gpu);
+  }
+  .gpu-mem {
+    --c: var(--gpu-mem);
+  }
+  polygon {
+    fill: var(--c);
+  }
+  polyline {
+    stroke: var(--c);
+  }
 </style>

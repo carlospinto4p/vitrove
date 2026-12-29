@@ -59,10 +59,22 @@
   .none {
     margin: 0.4rem 0 0;
   }
-  .cpu { fill: var(--cpu); }
-  .mem { fill: var(--mem); }
-  .read { fill: var(--read); }
-  .write { fill: var(--write); }
-  .gpu { fill: var(--gpu); }
-  .gpu-mem { fill: var(--gpu-mem); }
+  .cpu {
+    fill: var(--cpu);
+  }
+  .mem {
+    fill: var(--mem);
+  }
+  .read {
+    fill: var(--read);
+  }
+  .write {
+    fill: var(--write);
+  }
+  .gpu {
+    fill: var(--gpu);
+  }
+  .gpu-mem {
+    fill: var(--gpu-mem);
+  }
 </style>
