@@ -100,3 +100,12 @@ repos:
         entry: ./node_modules/.bin/oxlint -c .oxlintrc.json
         language: system
         files: '\.(ts|js|mjs|svelte)$'
+  - repo: local
+    hooks:
+      # Needs `corepack pnpm install` once per checkout. The ignore
+      # file is named so that `.gitignore` never hides a tracked file.
+      - id: prettier
+        name: prettier (frontend)
+        entry: ./node_modules/.bin/prettier --write --ignore-path .prettierignore
+        language: system
+        files: '^.*\.(ts|js|mjs|cjs|svelte|css|html)$'

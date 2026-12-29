@@ -1,6 +1,14 @@
 ## Changelog - vitrove
 
 
+### v0.2.8 - 29th December 2026
+
+- Added a `prettier` pre-commit check. It formats the frontend files a
+  commit changes. When it changes one, the commit stops so the result can
+  be staged. `corepack pnpm run format` formats every file.
+- Formatted all the frontend code, in the style most of it already had.
+
+
 ### v0.2.7 - 29th December 2026
 
 - Added an `oxlint` pre-commit check. A commit is refused when it
