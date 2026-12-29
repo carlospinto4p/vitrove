@@ -1,6 +1,15 @@
 ## Changelog - vitrove
 
 
+### v0.2.7 - 29th December 2026
+
+- Added an `oxlint` pre-commit check. A commit is refused when it
+  finds code that is likely wrong in the frontend files it changes.
+  `corepack pnpm run lint` checks every file.
+- Updated `zbus` to 5.19.1, which fixes RUSTSEC-2026-0724: a malformed
+  message could cut the app off from D-Bus.
+
+
 ### v0.2.6 - 26th December 2026
 
 - Removed the `warn-unstaged-claude` pre-commit check and its script. It never

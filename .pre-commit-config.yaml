@@ -91,3 +91,12 @@ repos:
         language: script
         files: '^(src-tauri/Cargo\.lock|\.cargo/audit\.toml)$'
         pass_filenames: false
+  - repo: local
+    hooks:
+      # Needs `corepack pnpm install` once per checkout. Took
+      # under 0.2 s for every file on 2026-12-29.
+      - id: oxlint
+        name: oxlint (frontend)
+        entry: ./node_modules/.bin/oxlint -c .oxlintrc.json
+        language: system
+        files: '\.(ts|js|mjs|svelte)$'
