@@ -1,6 +1,13 @@
 ## Changelog - vitrove
 
 
+### v0.2.9 - 31st December 2026
+
+- Updated `zbus` to 5.19.2 and `zvariant` to 5.15.2, for two advisories
+  published on 29th December 2026 (RUSTSEC-2026-0740, RUSTSEC-2026-0741):
+  untrusted D-Bus data could use up memory or stop the program.
+
+
 ### v0.2.8 - 29th December 2026
 
 - Added a `prettier` pre-commit check. It formats the frontend files a
