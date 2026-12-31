@@ -1,6 +1,15 @@
 ## Changelog - vitrove
 
 
+### v0.2.10 - 31st December 2026
+
+- Updated the comments and help text of two changelog scripts from their
+  shared source. They no longer name other projects, and what they do has
+  not changed.
+  - `scripts/changelog-add.sh`
+  - `.pre-commit-scripts/check_changelog_headers.sh`
+
+
 ### v0.2.9 - 31st December 2026
 
 - Updated `zbus` to 5.19.2 and `zvariant` to 5.15.2, for two advisories
