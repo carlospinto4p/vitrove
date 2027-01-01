@@ -1,6 +1,12 @@
 ## Changelog - vitrove
 
 
+### v0.2.11 - 1st January 2027
+
+- Updated `zbus` to 5.19.3, for an advisory published on 31st December 2026
+  (RUSTSEC-2026-0752): a deadlock could stop a D-Bus service from answering.
+
+
 ### v0.2.10 - 31st December 2026
 
 - Updated the comments and help text of two changelog scripts from their
